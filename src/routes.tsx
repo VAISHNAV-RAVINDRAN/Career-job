@@ -4,6 +4,7 @@ import JobDetailsPage from './pages/JobDetailsPage';
 import ApplyPage from './pages/ApplyPage';
 import DashboardPage from './pages/DashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import CreateJobPage from './pages/CreateJobPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import AdminLoginPage from './pages/AdminLoginPage';
@@ -46,6 +47,11 @@ const routes: RouteConfig[] = [
     name: 'Admin',
     path: '/admin',
     element: <AdminDashboardPage />
+  },
+  {
+    name: 'Create Job',
+    path: '/admin/jobs/create',
+    element: <CreateJobPage />
   },
   {
     name: 'Login',

@@ -6,20 +6,33 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { applicationsApi, profilesApi } from '@/db/api';
+import { applicationsApi, profilesApi, jobsApi } from '@/db/api';
 import { useAuth } from '@/contexts/AuthContext';
-import type { Application, Profile } from '@/types';
-import { Users, FileText, Calendar, ExternalLink, Shield } from 'lucide-react';
+import type { Application, Profile, Job } from '@/types';
+import { Users, FileText, Calendar, ExternalLink, Shield, Briefcase, Plus, Pencil, Trash2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 export default function AdminDashboardPage() {
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
   const [applications, setApplications] = useState<any[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingRole, setUpdatingRole] = useState<string | null>(null);
+  const [deletingJob, setDeletingJob] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isAdmin) {
@@ -31,12 +44,14 @@ export default function AdminDashboardPage() {
 
   const loadData = async () => {
     try {
-      const [appsData, profilesData] = await Promise.all([
+      const [appsData, profilesData, jobsData] = await Promise.all([
         applicationsApi.getAll(),
         profilesApi.getAll(),
+        jobsApi.getAll(),
       ]);
       setApplications(appsData);
       setProfiles(profilesData);
+      setJobs(jobsData);
     } catch (error) {
       console.error('Failed to load data:', error);
       toast.error('Failed to load admin data');
@@ -67,6 +82,32 @@ export default function AdminDashboardPage() {
       toast.error('Failed to update role');
     } finally {
       setUpdatingRole(null);
+    }
+  };
+
+  const handleToggleJobStatus = async (jobId: string, currentStatus: string) => {
+    const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+    try {
+      await jobsApi.update(jobId, { status: newStatus });
+      toast.success(`Job ${newStatus === 'active' ? 'activated' : 'deactivated'}`);
+      loadData();
+    } catch (error) {
+      console.error('Failed to update job status:', error);
+      toast.error('Failed to update job status');
+    }
+  };
+
+  const handleDeleteJob = async (jobId: string) => {
+    setDeletingJob(jobId);
+    try {
+      await jobsApi.delete(jobId);
+      toast.success('Job deleted successfully');
+      loadData();
+    } catch (error) {
+      console.error('Failed to delete job:', error);
+      toast.error('Failed to delete job');
+    } finally {
+      setDeletingJob(null);
     }
   };
 
@@ -106,12 +147,16 @@ export default function AdminDashboardPage() {
         <div className="mb-8">
           <h1 className="text-3xl xl:text-4xl font-bold mb-2">Admin Dashboard</h1>
           <p className="text-lg text-muted-foreground">
-            Manage applications and users
+            Manage jobs, applications, and users
           </p>
         </div>
 
-        <Tabs defaultValue="applications" className="space-y-6">
+        <Tabs defaultValue="jobs" className="space-y-6">
           <TabsList>
+            <TabsTrigger value="jobs">
+              <Briefcase className="h-4 w-4 mr-2" />
+              Jobs
+            </TabsTrigger>
             <TabsTrigger value="applications">
               <FileText className="h-4 w-4 mr-2" />
               Applications
@@ -121,6 +166,116 @@ export default function AdminDashboardPage() {
               Users
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="jobs" className="space-y-6">
+            <div className="flex justify-between items-center">
+              <p className="text-sm text-muted-foreground">
+                {jobs.length} total job{jobs.length !== 1 ? 's' : ''}
+              </p>
+              <Button asChild>
+                <Link to="/admin/jobs/create">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create New Job
+                </Link>
+              </Button>
+            </div>
+
+            {jobs.length === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center">
+                  <Briefcase className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                  <p className="text-muted-foreground mb-4">No jobs created yet</p>
+                  <Button asChild>
+                    <Link to="/admin/jobs/create">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create First Job
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid gap-6">
+                {jobs.map((job) => (
+                  <Card key={job.id} className="hover:shadow-lg transition-shadow">
+                    <CardHeader>
+                      <div className="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-4">
+                        <div className="flex-1">
+                          <CardTitle className="text-xl mb-2">{job.title}</CardTitle>
+                          <CardDescription className="space-y-1">
+                            <div className="flex flex-wrap gap-4 text-sm">
+                              <span>{job.department}</span>
+                              <span>{job.location}</span>
+                              <span>{job.type}</span>
+                              <span className="flex items-center gap-1">
+                                <Calendar className="h-3 w-3" />
+                                {formatDistanceToNow(new Date(job.created_at), { addSuffix: true })}
+                              </span>
+                            </div>
+                          </CardDescription>
+                        </div>
+                        <Badge className={job.status === 'active' ? 'bg-success/10 text-success border-success/20' : 'bg-muted text-muted-foreground'}>
+                          {job.status.charAt(0).toUpperCase() + job.status.slice(1)}
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        <p className="text-sm text-muted-foreground line-clamp-2">
+                          {job.description}
+                        </p>
+
+                        <div className="flex flex-wrap gap-2">
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => handleToggleJobStatus(job.id, job.status)}
+                          >
+                            {job.status === 'active' ? 'Deactivate' : 'Activate'}
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            asChild
+                          >
+                            <Link to={`/jobs/${job.id}`}>
+                              <ExternalLink className="h-4 w-4 mr-2" />
+                              View
+                            </Link>
+                          </Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button 
+                                size="sm" 
+                                variant="outline"
+                                disabled={deletingJob === job.id}
+                              >
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                Delete
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Delete Job?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Are you sure you want to delete "{job.title}"? This action cannot be undone and will also delete all associated applications.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDeleteJob(job.id)}>
+                                  Delete
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
 
           <TabsContent value="applications" className="space-y-6">
             {applications.length === 0 ? (
