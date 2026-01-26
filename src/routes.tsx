@@ -1,4 +1,11 @@
-import SamplePage from './pages/SamplePage';
+import HomePage from './pages/HomePage';
+import JobsPage from './pages/JobsPage';
+import JobDetailsPage from './pages/JobDetailsPage';
+import ApplyPage from './pages/ApplyPage';
+import DashboardPage from './pages/DashboardPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
 import type { ReactNode } from 'react';
 
 interface RouteConfig {
@@ -10,9 +17,44 @@ interface RouteConfig {
 
 const routes: RouteConfig[] = [
   {
-    name: 'Sample Page',
+    name: 'Home',
     path: '/',
-    element: <SamplePage />
+    element: <HomePage />
+  },
+  {
+    name: 'Jobs',
+    path: '/jobs',
+    element: <JobsPage />
+  },
+  {
+    name: 'Job Details',
+    path: '/jobs/:id',
+    element: <JobDetailsPage />
+  },
+  {
+    name: 'Apply',
+    path: '/jobs/:id/apply',
+    element: <ApplyPage />
+  },
+  {
+    name: 'Dashboard',
+    path: '/dashboard',
+    element: <DashboardPage />
+  },
+  {
+    name: 'Admin',
+    path: '/admin',
+    element: <AdminDashboardPage />
+  },
+  {
+    name: 'Login',
+    path: '/login',
+    element: <LoginPage />
+  },
+  {
+    name: 'Register',
+    path: '/register',
+    element: <RegisterPage />
   }
 ];
 
