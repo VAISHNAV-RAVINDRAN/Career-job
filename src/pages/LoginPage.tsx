@@ -102,10 +102,20 @@ export default function LoginPage() {
               </Form>
 
               <div className="mt-6 text-center text-sm">
-                <span className="text-muted-foreground">Don't have an account? </span>
-                <Link to="/register" className="text-primary hover:underline">
-                  Sign up
-                </Link>
+                <div className="space-y-2">
+                  <div>
+                    <span className="text-muted-foreground">Don't have an account? </span>
+                    <Link to="/register" className="text-primary hover:underline">
+                      Sign up
+                    </Link>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Are you an admin? </span>
+                    <Link to="/admin/login" className="text-primary hover:underline">
+                      Admin login
+                    </Link>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>

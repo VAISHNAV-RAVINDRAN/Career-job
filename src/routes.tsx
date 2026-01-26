@@ -6,6 +6,7 @@ import DashboardPage from './pages/DashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import AdminLoginPage from './pages/AdminLoginPage';
 import type { ReactNode } from 'react';
 
 interface RouteConfig {
@@ -55,6 +56,11 @@ const routes: RouteConfig[] = [
     name: 'Register',
     path: '/register',
     element: <RegisterPage />
+  },
+  {
+    name: 'Admin Login',
+    path: '/admin/login',
+    element: <AdminLoginPage />
   }
 ];
 

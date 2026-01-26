@@ -27,13 +27,19 @@
 - [x] Step 6: Admin Pages
   - [x] Admin dashboard (view all applications)
   - [x] User management page (manage roles)
+  - [x] Separate admin login page
 - [x] Step 7: Authentication Pages
   - [x] Login page (username + password)
   - [x] Registration page
+  - [x] Admin login page (separate portal)
 - [x] Step 8: Routes Configuration
   - [x] Setup all routes in routes.tsx
 - [x] Step 9: Validation
   - [x] Run lint and fix issues
+- [x] Step 10: Enhanced User Experience
+  - [x] Add portal selection section on home page
+  - [x] Add admin login link on user login page
+  - [x] Create dedicated admin login page with Shield icon
 
 ## Notes
 - Using Supabase Auth with username + password (simulated with @miaoda.com)
@@ -44,3 +50,5 @@
 - Database URL: https://xnxwmcknqmpqaancgore.supabase.co
 - All features implemented and lint passed successfully
 - Professional blue color scheme applied for corporate careers portal
+- **SEPARATE ADMIN PORTAL**: Home page now has clear portal selection with dedicated admin login at /admin/login
+- Admin login page features Shield icon and clear distinction from user portal
